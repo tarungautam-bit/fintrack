@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack Pro - Functional</title>
+
+    <script src="auth.js"></script>
+    <script>
+        // true = this is a protected page
+        checkAuth(true);
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+/* ==========================================================================
+   FinTrack Pro — "Ledger" design system
+   A dark cover sidebar + warm paper page, ledger-rule tables, underline
+   inputs, and accountant's-ink coloring for amounts. Every number renders
+   in a monospace face so the app reads like a real financial register.
+   ========================================================================== */
+
+:root {
+    --cover-ink: #171B24;
+    --cover-ink-soft: #232939;
+    --cover-text: #EDE9DC;
+    --cover-text-muted: #9297A6;
+
+    --page-bg: #F6F2E8;
+    --page-line: rgba(23, 27, 36, 0.035);
+    --card-bg: #FFFFFF;
+    --card-border: #E4DDC7;
+    --rule: #E1DAC4;
+
+    --text-primary: #201F1B;
+    --text-muted: #75705F;
+
+    --income: #2F6E4F;
+    --income-bg: #E7F1EA;
+    --expense: #A13F32;
+    --expense-bg: #F6E9E5;
+    --amber: #C1892E;
+    --amber-dark: #9C6D1F;
+
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body: 'Inter', -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+
+    --radius: 10px;
+    --shadow-card: 0 1px 1px rgba(23, 20, 10, 0.03), 0 10px 24px -18px rgba(23, 20, 10, 0.35);
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    background: var(--page-bg);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- layout shell ---------- */
+
+.app-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+.sidebar {
+    width: 252px;
+    flex-shrink: 0;
+    background: var(--cover-ink);
+    color: var(--cover-text);
+    display: flex;
+    flex-direction: column;
+    padding: 28px 20px;
+    position: relative;
+}
+
+.sidebar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 3px;
+    height: 100%;
+    background: linear-gradient(180deg, var(--amber) 0%, transparent 60%);
+    opacity: 0.6;
+}
+
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 4px 8px 28px 8px;
+    margin-bottom: 20px;
+    border-bottom: 1px solid rgba(237, 233, 220, 0.12);
+}
+
+.logo i {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: var(--amber);
+    color: var(--cover-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.logo h2 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 19px;
+    margin: 0;
+    letter-spacing: 0.2px;
+}
+
+.logo p {
+    margin: 2px 0 0;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: var(--cover-text-muted);
+}
+
+.nav-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex-grow: 1;
+}
+
+.nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    color: var(--cover-text-muted);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    border-radius: 7px;
+    border-left: 3px solid transparent;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-item i {
+    width: 16px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.nav-item:hover {
+    background: var(--cover-ink-soft);
+    color: var(--cover-text);
+}
+
+.nav-item.active {
+    background: var(--cover-ink-soft);
+    color: var(--cover-text);
+    border-left-color: var(--amber);
+}
+
+.add-btn {
+    margin-top: 16px;
+    width: 100%;
+    padding: 12px 14px;
+    background: var(--amber);
+    color: var(--cover-ink);
+    border: none;
+    border-radius: 7px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 13.5px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.add-btn:hover { background: var(--amber-dark); }
+.add-btn:active { transform: translateY(1px); }
+
+/* ---------- main content ---------- */
+
+.main-content {
+    flex-grow: 1;
+    min-width: 0;
+    background-image: repeating-linear-gradient(
+        180deg,
+        transparent,
+        transparent 31px,
+        var(--page-line) 32px
+    );
+}
+
+.topbar {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 20px 36px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.user-profile .name {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+}
+
+#logoutBtn {
+    padding: 9px 16px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    background: var(--card-bg);
+    color: var(--text-primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13px;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#logoutBtn:hover {
+    background: var(--cover-ink);
+    border-color: var(--cover-ink);
+    color: var(--cover-text);
+}
+
+.view-section { display: none; padding: 32px 36px 56px; }
+.view-section.active { display: block; }
+
+.page-header { margin-bottom: 24px; }
+
+.page-header h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 30px;
+    margin: 0 0 4px;
+    letter-spacing: 0.2px;
+}
+
+.page-header p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* ---------- cards ---------- */
+
+.card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-card);
+    padding: 20px;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.card-header h3 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: var(--text-muted);
+    position: relative;
+    padding-bottom: 8px;
+}
+
+.card-header h3::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -13px;
+    width: 26px;
+    height: 2px;
+    background: var(--amber);
+}
+
+/* ---------- overview cards ---------- */
+
+.overview-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.overview-cards .card {
+    position: relative;
+    padding-left: 22px;
+    overflow: hidden;
+}
+
+.overview-cards .card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: var(--card-border);
+}
+
+.overview-cards .card:nth-child(2)::before { background: var(--income); }
+.overview-cards .card:nth-child(3)::before { background: var(--expense); }
+.overview-cards .card:nth-child(1)::before,
+.overview-cards .card:nth-child(4)::before { background: var(--amber); }
+
+.card-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    margin-bottom: 14px;
+}
+
+.bg-blue { background: rgba(193, 137, 46, 0.14); color: var(--amber-dark); }
+.bg-green { background: var(--income-bg); color: var(--income); }
+.bg-red { background: var(--expense-bg); color: var(--expense); }
+
+.overview-cards p {
+    margin: 0 0 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.overview-cards h3 {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 25px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.2px;
+}
+
+.text-green { color: var(--income) !important; }
+.text-red { color: var(--expense) !important; }
+
+.ledger-stamp {
+    display: inline-block;
+    margin-top: 10px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--amber-dark);
+    border: 1px solid var(--amber);
+    border-radius: 999px;
+    padding: 3px 9px;
+    transform: rotate(-2deg);
+}
+
+/* ---------- dashboard grid ---------- */
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    align-items: start;
+}
+
+/* ---------- table ---------- */
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    flex-grow: 1;
+    background: var(--page-bg);
+}
+
+.search-bar i { color: var(--text-muted); font-size: 12px; }
+
+.search-bar input {
+    border: none;
+    background: transparent;
+    outline: none;
+    font-family: var(--font-body);
+    font-size: 13.5px;
+    color: var(--text-primary);
+    width: 100%;
+}
+
+#typeFilter {
+    padding: 10px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    background: var(--page-bg);
+    color: var(--text-primary);
+    cursor: pointer;
+    outline: none;
+    font-family: var(--font-body);
+    font-size: 13px;
+}
+
+.table-card > div[style] { margin: 16px 0; }
+
+table { width: 100%; border-collapse: collapse; }
+
+thead th {
+    text-align: left;
+    padding: 0 10px 10px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--rule);
+    font-weight: 600;
+}
+
+tbody tr {
+    border-bottom: 1px solid var(--rule);
+    transition: background 0.12s ease;
+}
+
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--page-bg); }
+
+tbody td {
+    padding: 13px 10px;
+    font-size: 13.5px;
+    vertical-align: middle;
+}
+
+tbody td:first-child {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+tbody td:nth-child(4) {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.tag {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--page-bg);
+    border: 1px solid var(--rule);
+    font-size: 11.5px;
+    color: var(--text-muted);
+}
+
+.action-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 1px solid var(--rule);
+    background: var(--card-bg);
+    color: var(--text-muted);
+    cursor: pointer;
+    margin-right: 6px;
+    font-size: 11px;
+    transition: all 0.15s ease;
+}
+
+.btn-edit:hover { border-color: var(--amber); color: var(--amber-dark); }
+.btn-delete:hover { border-color: var(--expense); color: var(--expense); background: var(--expense-bg); }
+
+/* ---------- preferences ---------- */
+
+.preference-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0 16px;
+}
+
+.preference-item h4 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.switch { position: relative; display: inline-block; width: 42px; height: 24px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; }
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: var(--rule);
+    transition: 0.2s;
+}
+
+.slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background: #fff;
+    transition: 0.2s;
+}
+
+input:checked + .slider { background: var(--amber); }
+input:checked + .slider::before { transform: translateX(18px); }
+.slider.round { border-radius: 999px; }
+.slider.round::before { border-radius: 50%; }
+
+.btn-outline {
+    padding: 10px 16px;
+    border: 1px solid var(--rule);
+    border-radius: 7px;
+    background: transparent;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-weight: 600;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.15s ease;
+}
+
+.btn-outline.text-red {
+    color: var(--expense);
+    border-color: rgba(161, 63, 50, 0.35);
+    background: var(--expense-bg);
+}
+
+.btn-outline.text-red:hover {
+    background: var(--expense);
+    color: #fff;
+    border-color: var(--expense);
+}
+
+.full-width { width: 100%; }
+.mt-1 { margin-top: 12px; }
+
+/* ---------- forms — underline "ledger line" style ---------- */
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.form-group { margin-bottom: 4px; }
+
+.form-group label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.form-group input,
+.form-group select,
+#settingsForm input,
+#settingsForm select {
+    width: 100%;
+    padding: 9px 2px;
+    border: none;
+    border-bottom: 1.5px solid var(--rule);
+    border-radius: 0;
+    background: transparent;
+    font-family: var(--font-body);
+    font-size: 14.5px;
+    color: var(--text-primary);
+    outline: none;
+    transition: border-color 0.15s ease;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+#settingsForm input:focus,
+#settingsForm select:focus {
+    border-bottom: 1.5px solid var(--amber);
+}
+
+.btn-primary {
+    padding: 12px 22px;
+    background: var(--cover-ink);
+    color: var(--cover-text);
+    border: none;
+    border-radius: 7px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 13.5px;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+
+.btn-primary:hover { background: var(--cover-ink-soft); }
+
+/* ---------- modal ---------- */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(23, 27, 36, 0.55);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal.active { display: flex; }
+
+.modal-content {
+    width: 100%;
+    max-width: 420px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.4);
+}
+
+.modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    background: var(--cover-ink);
+    color: var(--cover-text);
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.modal-header h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 18px;
+}
+
+.close-modal {
+    cursor: pointer;
+    font-size: 22px;
+    line-height: 1;
+    color: var(--cover-text-muted);
+}
+
+.close-modal:hover { color: var(--cover-text); }
+
+#transactionForm { padding: 22px; }
+
+/* ---------- chart area ---------- */
+
+.chart-area { position: relative; }
+
+/* ---------- dark theme ---------- */
+
+body.dark-theme {
+    --page-bg: #12151C;
+    --page-line: rgba(240, 236, 224, 0.02);
+    --card-bg: #1B202B;
+    --card-border: #2A3040;
+    --rule: #2A3040;
+    --text-primary: #EDEAE0;
+    --text-muted: #8B90A0;
+    --income-bg: rgba(63, 166, 107, 0.14);
+    --expense-bg: rgba(200, 90, 74, 0.16);
+}
+
+body.dark-theme .bg-blue { background: rgba(193, 137, 46, 0.18); }
+body.dark-theme #logoutBtn { background: var(--card-bg); color: var(--text-primary); }
+body.dark-theme .modal { background: rgba(0, 0, 0, 0.65); }
+
+/* ---------- responsive ---------- */
+
+@media (max-width: 1080px) {
+    .overview-cards { grid-template-columns: repeat(2, 1fr); }
+    .dashboard-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 720px) {
+    .app-container { flex-direction: column; }
+    .sidebar { width: 100%; flex-direction: row; align-items: center; padding: 14px 16px; }
+    .sidebar::after { display: none; }
+    .logo { border-bottom: none; padding: 0; margin: 0; margin-right: auto; }
+    .nav-menu { flex-direction: row; flex-grow: 0; }
+    .add-btn { width: auto; margin-top: 0; margin-left: 10px; padding: 10px 14px; }
+    .view-section { padding: 22px 18px 40px; }
+    .overview-cards { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+}
+
+/* ---------- accessibility ---------- */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--amber);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+}
+
+</style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-layer-group"></i>
+                <div>
+                    <h2>FinTrack Pro</h2>
+                    <p>Enterprise Finance</p>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard-view"><i class="fa-solid fa-border-all"></i>
+                    Dashboard</a>
+                <a href="#" class="nav-item" data-target="settings-view"><i class="fa-solid fa-gear"></i> Settings</a>
+            </nav>
+
+            <button class="add-btn" id="openAddModalBtn">
+                <i class="fa-solid fa-plus"></i> Add Transaction
+            </button>
+        </aside>
+
+        <main class="main-content">
+            <header class="topbar">
+
+                <div class="user-actions" style="display: flex; align-items: center;">
+                    <div class="user-profile">
+                        <div class="user-info">
+                            <span class="name" id="topbarName">----</span>
+                        </div>
+                    </div>
+
+                    <button id="logoutBtn" style="margin-left: 20px;">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                </div>
+            </header>
+
+            <div id="dashboard-view" class="view-section active">
+                <div class="page-header">
+                    <div>
+                        <h1>Financial Overview</h1>
+                        <p>Real-time tracking application</p>
+                    </div>
+                </div>
+
+                <div class="overview-cards">
+                    <div class="card">
+                        <div class="card-icon bg-blue"><i class="fa-solid fa-building-columns"></i></div>
+                        <p>Current Balance</p>
+                        <h3 id="displayBalance">$0.00</h3>
+                        <span class="ledger-stamp">Ledger&nbsp;Verified</span>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon bg-green"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                        <p>Total Income</p>
+                        <h3 id="displayIncome" class="text-green">$0.00</h3>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon bg-red"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                        <p>Total Expense</p>
+                        <h3 id="displayExpense" class="text-red">$0.00</h3>
+                    </div>
+                    <div class="card">
+                        <div class="card-icon bg-blue"><i class="fa-solid fa-piggy-bank"></i></div>
+                        <p>Total Transactions</p>
+                        <h3 id="displayCount">0</h3>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="main-column">
+                        <div class="card chart-card" style="margin-bottom: 20px;">
+                            <div class="card-header">
+                                <h3>Cash Flow Analysis</h3>
+                            </div>
+                            <div class="chart-area" style="height: 250px; position: relative;">
+                                <canvas id="cashFlowChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="card table-card">
+                            <div class="card-header">
+                                <h3>All Transactions</h3>
+                            </div>
+                            <div style="display: flex; gap: 12px; align-items: center;">
+                                <div class="search-bar">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                    <input type="text" id="searchInput" placeholder="Search transactions...">
+                                </div>
+                                <select id="typeFilter">
+                                    <option value="all">All Types</option>
+                                    <option value="income">Income Only</option>
+                                    <option value="expense">Expense Only</option>
+                                </select>
+                            </div>
+                            <div style="overflow-x: auto;">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>DATE</th>
+                                            <th>DESCRIPTION</th>
+                                            <th>CATEGORY</th>
+                                            <th>AMOUNT</th>
+                                            <th>ACTIONS</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transactionTableBody">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="side-column">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Preferences</h3>
+                            </div>
+                            <div class="preference-item">
+                                <div>
+                                    <h4>Dark Mode</h4>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="darkModeToggle">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <button id="resetDataBtn" class="btn-outline full-width text-red mt-1">
+                                <i class="fa-solid fa-trash"></i> Reset All Data
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="settings-view" class="view-section">
+                <div class="page-header">
+                    <div>
+                        <h1>Settings</h1>
+                        <p>Manage your account profile and app formatting.</p>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="main-column">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Profile Details</h3>
+                            </div>
+                            <form id="settingsForm" style="margin-top: 10px;">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Full Name</label>
+                                        <input type="text" id="settingName" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Primary Currency</label>
+                                        <select id="settingCurrency" required>
+                                            <option value="$">USD ($)</option>
+                                            <option value="€">EUR (€)</option>
+                                            <option value="£">GBP (£)</option>
+                                            <option value="₹">INR (₹)</option>
+                                            <option value="¥">JPY (¥)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-primary mt-1">Save Changes</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="transactionModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add Transaction</h3>
+                <span class="close-modal">&times;</span>
+            </div>
+            <form id="transactionForm">
+                <input type="hidden" id="txId">
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>Type</label>
+                    <select id="txType" required>
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>Description</label>
+                    <input type="text" id="txDescription" placeholder="e.g. Amazon, Salary, Coffee" required>
+                </div>
+                <div class="form-row" style="margin-bottom: 12px;">
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" id="txAmount" step="0.01" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Date</label>
+                        <input type="date" id="txDate" required>
+                    </div>
+                </div>
+                <div class="form-group" style="margin-bottom: 12px;">
+                    <label>Category</label>
+                    <select id="txCategory" required>
+                        <option value="" disabled selected>Select a category</option>
+                        <option value="Food & Dining">Food & Dining</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Recharge & Bills">Recharge & Bills</option>
+                        <option value="Petrol & Auto">Petrol & Auto</option>
+                        <option value="Utilities">Utilities</option>
+                        <option value="Salary">Salary</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary full-width mt-1">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
