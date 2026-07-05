@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Register - FinTrack Pro</title>
 
     <script src="auth.js"></script>
@@ -15,200 +15,264 @@
 
     <style>
 
-        *{
-            margin:0;
-            padding:0;
-            box-sizing:border-box;
-            font-family:'Inter',sans-serif;
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
         }
 
-        body{
-            min-height:100vh;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            background:linear-gradient(135deg,#064e3b,#059669,#10b981);
-            overflow:hidden;
-            position:relative;
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #064e3b, #059669, #10b981);
+            overflow-y: auto;
+            position: relative;
+            padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
         }
 
         body::before,
-        body::after{
-            content:"";
-            position:absolute;
-            border-radius:50%;
-            filter:blur(30px);
-            opacity:.35;
+        body::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(30px);
+            opacity: .35;
+            pointer-events: none;
         }
 
-        body::before{
-            width:300px;
-            height:300px;
-            background:#6ee7b7;
-            top:-120px;
-            left:-120px;
+        body::before {
+            width: 300px;
+            height: 300px;
+            background: #6ee7b7;
+            top: -120px;
+            left: -120px;
         }
 
-        body::after{
-            width:350px;
-            height:350px;
-            background:#34d399;
-            bottom:-150px;
-            right:-120px;
+        body::after {
+            width: 350px;
+            height: 350px;
+            background: #34d399;
+            bottom: -150px;
+            right: -120px;
         }
 
-        .container{
-            width:100%;
-            padding:20px;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            z-index:2;
+        .container {
+            width: 100%;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
         }
 
-        .auth-card{
-            width:100%;
-            max-width:430px;
-            background:rgba(255,255,255,.12);
-            backdrop-filter:blur(18px);
-            border:1px solid rgba(255,255,255,.25);
-            border-radius:22px;
-            padding:40px;
-            color:white;
-            box-shadow:0 20px 40px rgba(0,0,0,.35);
-            animation:fadeIn .6s ease;
+        .auth-card {
+            width: 100%;
+            max-width: 430px;
+            background: rgba(255, 255, 255, .12);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, .25);
+            border-radius: 22px;
+            padding: clamp(24px, 6vw, 40px);
+            color: white;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, .35);
+            animation: fadeIn .6s ease;
         }
 
-        @keyframes fadeIn{
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
-            from{
-                opacity:0;
-                transform:translateY(30px);
+        .logo {
+            width: clamp(56px, 14vw, 75px);
+            height: clamp(56px, 14vw, 75px);
+            border-radius: 50%;
+            background: white;
+            color: #059669;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: auto;
+            margin-bottom: 20px;
+            font-size: clamp(26px, 6vw, 34px);
+            font-weight: bold;
+        }
+
+        h2 {
+            text-align: center;
+            font-size: clamp(22px, 5.5vw, 30px);
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #d1fae5;
+            margin-bottom: clamp(20px, 5vw, 30px);
+            font-size: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .input-box {
+            position: relative;
+        }
+
+        .input-box span {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 18px;
+        }
+
+        .input-box input {
+            width: 100%;
+            padding: 14px 14px 14px 48px;
+            border: none;
+            outline: none;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .15);
+            color: white;
+            font-size: 16px;
+            transition: .3s;
+        }
+
+        .input-box input::placeholder {
+            color: #d1d5db;
+        }
+
+        .input-box input:focus {
+            background: rgba(255, 255, 255, .25);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, .35);
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 12px;
+            background: white;
+            color: #059669;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, .2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 14px;
+            color: #d1fae5;
+        }
+
+        .login-link a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 14px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .auth-card {
+                padding: 20px 18px;
+                border-radius: 18px;
             }
 
-            to{
-                opacity:1;
-                transform:translateY(0);
+            .logo {
+                margin-bottom: 14px;
             }
 
-        }
-
-        .logo{
-            width:75px;
-            height:75px;
-            border-radius:50%;
-            background:white;
-            color:#059669;
-            display:flex;
-            justify-content:center;
-            align-items:center;
-            margin:auto;
-            margin-bottom:20px;
-            font-size:34px;
-            font-weight:bold;
-        }
-
-        h2{
-            text-align:center;
-            font-size:30px;
-            margin-bottom:8px;
-        }
-
-        .subtitle{
-            text-align:center;
-            color:#d1fae5;
-            margin-bottom:30px;
-            font-size:15px;
-        }
-
-        .form-group{
-            margin-bottom:20px;
-        }
-
-        .form-group label{
-            display:block;
-            margin-bottom:8px;
-            font-size:14px;
-        }
-
-        .input-box{
-            position:relative;
-        }
-
-        .input-box span{
-            position:absolute;
-            left:15px;
-            top:50%;
-            transform:translateY(-50%);
-            font-size:18px;
-        }
-
-        .input-box input{
-            width:100%;
-            padding:14px 14px 14px 48px;
-            border:none;
-            outline:none;
-            border-radius:12px;
-            background:rgba(255,255,255,.15);
-            color:white;
-            font-size:15px;
-            transition:.3s;
-        }
-
-        .input-box input::placeholder{
-            color:#d1d5db;
-        }
-
-        .input-box input:focus{
-            background:rgba(255,255,255,.25);
-            box-shadow:0 0 0 3px rgba(16,185,129,.35);
-        }
-
-        button{
-            width:100%;
-            padding:15px;
-            border:none;
-            border-radius:12px;
-            background:white;
-            color:#059669;
-            font-size:16px;
-            font-weight:700;
-            cursor:pointer;
-            transition:.3s;
-        }
-
-        button:hover{
-            transform:translateY(-2px);
-            box-shadow:0 10px 20px rgba(0,0,0,.2);
-        }
-
-        .login-link{
-            text-align:center;
-            margin-top:25px;
-            font-size:14px;
-            color:#d1fae5;
-        }
-
-        .login-link a{
-            color:white;
-            text-decoration:none;
-            font-weight:600;
-        }
-
-        .login-link a:hover{
-            text-decoration:underline;
-        }
-
-        @media(max-width:500px){
-
-            .auth-card{
-                padding:28px;
+            .subtitle {
+                margin-bottom: 18px;
+                font-size: 13.5px;
             }
 
-            h2{
-                font-size:26px;
+            .form-group {
+                margin-bottom: 14px;
             }
 
+            .input-box input {
+                padding: 12px 12px 12px 42px;
+            }
+
+            .input-box span {
+                left: 12px;
+                font-size: 16px;
+            }
+
+            button {
+                padding: 13px;
+            }
+        }
+
+        @media (max-height: 620px) {
+            body {
+                align-items: flex-start;
+            }
+
+            .container {
+                padding-top: 24px;
+                padding-bottom: 24px;
+            }
+
+            body::before,
+            body::after {
+                display: none;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .auth-card {
+                animation: none;
+            }
+
+            button {
+                transition: none;
+            }
         }
 
     </style>
@@ -316,4 +380,3 @@ document.getElementById("registerForm").addEventListener("submit",function(e){
 
 </body>
 </html>
-```

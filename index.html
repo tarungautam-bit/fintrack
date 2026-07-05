@@ -8,7 +8,6 @@
 
     <script src="auth.js"></script>
     <script>
-        // true = this is a protected page
         checkAuth(true);
     </script>
 
@@ -17,13 +16,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
-/* ==========================================================================
-   FinTrack Pro — "Ledger" design system
-   A dark cover sidebar + warm paper page, ledger-rule tables, underline
-   inputs, and accountant's-ink coloring for amounts. Every number renders
-   in a monospace face so the app reads like a real financial register.
-   ========================================================================== */
-
 :root {
     --cover-ink: #171B24;
     --cover-ink-soft: #232939;
@@ -56,15 +48,16 @@
 
 * { box-sizing: border-box; }
 
+html { -webkit-text-size-adjust: 100%; }
+
 body {
     margin: 0;
     font-family: var(--font-body);
     background: var(--page-bg);
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
 }
-
-/* ---------- layout shell ---------- */
 
 .app-container {
     display: flex;
@@ -121,6 +114,7 @@ body {
     font-size: 19px;
     margin: 0;
     letter-spacing: 0.2px;
+    white-space: nowrap;
 }
 
 .logo p {
@@ -130,6 +124,7 @@ body {
     text-transform: uppercase;
     letter-spacing: 1.4px;
     color: var(--cover-text-muted);
+    white-space: nowrap;
 }
 
 .nav-menu {
@@ -151,12 +146,14 @@ body {
     border-radius: 7px;
     border-left: 3px solid transparent;
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
 }
 
 .nav-item i {
     width: 16px;
     text-align: center;
     font-size: 14px;
+    flex-shrink: 0;
 }
 
 .nav-item:hover {
@@ -189,12 +186,11 @@ body {
     justify-content: center;
     gap: 8px;
     transition: background 0.15s ease, transform 0.1s ease;
+    white-space: nowrap;
 }
 
 .add-btn:hover { background: var(--amber-dark); }
 .add-btn:active { transform: translateY(1px); }
-
-/* ---------- main content ---------- */
 
 .main-content {
     flex-grow: 1;
@@ -213,6 +209,8 @@ body {
     align-items: center;
     padding: 20px 36px;
     border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 .user-profile .name {
@@ -237,6 +235,7 @@ body {
     font-weight: 600;
     font-size: 13px;
     transition: background 0.15s ease, border-color 0.15s ease;
+    white-space: nowrap;
 }
 
 #logoutBtn:hover {
@@ -264,14 +263,13 @@ body {
     font-size: 14px;
 }
 
-/* ---------- cards ---------- */
-
 .card {
     background: var(--card-bg);
     border: 1px solid var(--card-border);
     border-radius: var(--radius);
     box-shadow: var(--shadow-card);
     padding: 20px;
+    min-width: 0;
 }
 
 .card-header {
@@ -281,6 +279,8 @@ body {
     margin-bottom: 14px;
     padding-bottom: 12px;
     border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
+    gap: 8px;
 }
 
 .card-header h3 {
@@ -305,11 +305,9 @@ body {
     background: var(--amber);
 }
 
-/* ---------- overview cards ---------- */
-
 .overview-cards {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 18px;
     margin-bottom: 24px;
 }
@@ -365,6 +363,7 @@ body {
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.2px;
+    word-break: break-word;
 }
 
 .text-green { color: var(--income) !important; }
@@ -384,16 +383,14 @@ body {
     transform: rotate(-2deg);
 }
 
-/* ---------- dashboard grid ---------- */
-
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 2fr 1fr;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     gap: 20px;
     align-items: start;
 }
 
-/* ---------- table ---------- */
+.main-column, .side-column { min-width: 0; }
 
 .search-bar {
     display: flex;
@@ -404,9 +401,10 @@ body {
     border-radius: 7px;
     flex-grow: 1;
     background: var(--page-bg);
+    min-width: 0;
 }
 
-.search-bar i { color: var(--text-muted); font-size: 12px; }
+.search-bar i { color: var(--text-muted); font-size: 12px; flex-shrink: 0; }
 
 .search-bar input {
     border: none;
@@ -416,6 +414,7 @@ body {
     font-size: 13.5px;
     color: var(--text-primary);
     width: 100%;
+    min-width: 0;
 }
 
 #typeFilter {
@@ -428,11 +427,18 @@ body {
     outline: none;
     font-family: var(--font-body);
     font-size: 13px;
+    flex-shrink: 0;
 }
 
 .table-card > div[style] { margin: 16px 0; }
 
-table { width: 100%; border-collapse: collapse; }
+.table-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-top: 4px;
+}
+
+table { width: 100%; border-collapse: collapse; min-width: 480px; }
 
 thead th {
     text-align: left;
@@ -482,6 +488,7 @@ tbody td:nth-child(4) {
     border: 1px solid var(--rule);
     font-size: 11.5px;
     color: var(--text-muted);
+    white-space: nowrap;
 }
 
 .action-btn {
@@ -500,13 +507,12 @@ tbody td:nth-child(4) {
 .btn-edit:hover { border-color: var(--amber); color: var(--amber-dark); }
 .btn-delete:hover { border-color: var(--expense); color: var(--expense); background: var(--expense-bg); }
 
-/* ---------- preferences ---------- */
-
 .preference-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
     padding: 6px 0 16px;
+    gap: 12px;
 }
 
 .preference-item h4 {
@@ -573,15 +579,13 @@ input:checked + .slider::before { transform: translateX(18px); }
 .full-width { width: 100%; }
 .mt-1 { margin-top: 12px; }
 
-/* ---------- forms — underline "ledger line" style ---------- */
-
 .form-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 18px;
 }
 
-.form-group { margin-bottom: 4px; }
+.form-group { margin-bottom: 4px; min-width: 0; }
 
 .form-group label {
     display: block;
@@ -634,8 +638,6 @@ input:checked + .slider::before { transform: translateX(18px); }
 
 .btn-primary:hover { background: var(--cover-ink-soft); }
 
-/* ---------- modal ---------- */
-
 .modal {
     display: none;
     position: fixed;
@@ -644,6 +646,7 @@ input:checked + .slider::before { transform: translateX(18px); }
     z-index: 100;
     align-items: center;
     justify-content: center;
+    padding: 16px;
 }
 
 .modal.active { display: flex; }
@@ -666,6 +669,8 @@ input:checked + .slider::before { transform: translateX(18px); }
     background: var(--cover-ink);
     color: var(--cover-text);
     border-radius: var(--radius) var(--radius) 0 0;
+    position: sticky;
+    top: 0;
 }
 
 .modal-header h3 {
@@ -686,11 +691,7 @@ input:checked + .slider::before { transform: translateX(18px); }
 
 #transactionForm { padding: 22px; }
 
-/* ---------- chart area ---------- */
-
 .chart-area { position: relative; }
-
-/* ---------- dark theme ---------- */
 
 body.dark-theme {
     --page-bg: #12151C;
@@ -708,26 +709,70 @@ body.dark-theme .bg-blue { background: rgba(193, 137, 46, 0.18); }
 body.dark-theme #logoutBtn { background: var(--card-bg); color: var(--text-primary); }
 body.dark-theme .modal { background: rgba(0, 0, 0, 0.65); }
 
-/* ---------- responsive ---------- */
-
 @media (max-width: 1080px) {
     .overview-cards { grid-template-columns: repeat(2, 1fr); }
     .dashboard-grid { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 720px) {
-    .app-container { flex-direction: column; }
-    .sidebar { width: 100%; flex-direction: row; align-items: center; padding: 14px 16px; }
-    .sidebar::after { display: none; }
-    .logo { border-bottom: none; padding: 0; margin: 0; margin-right: auto; }
-    .nav-menu { flex-direction: row; flex-grow: 0; }
-    .add-btn { width: auto; margin-top: 0; margin-left: 10px; padding: 10px 14px; }
-    .view-section { padding: 22px 18px 40px; }
-    .overview-cards { grid-template-columns: 1fr; }
-    .form-row { grid-template-columns: 1fr; }
+@media (max-width: 900px) {
+    .sidebar { width: 216px; padding: 22px 16px; }
+    .view-section { padding: 26px 24px 44px; }
+    .topbar { padding: 16px 24px; }
 }
 
-/* ---------- accessibility ---------- */
+@media (max-width: 720px) {
+    .app-container { flex-direction: column; }
+    .sidebar {
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        padding: 12px 16px;
+        gap: 12px;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+    }
+    .sidebar::after { display: none; }
+    .logo { border-bottom: none; padding: 0; margin: 0; margin-right: auto; }
+    .logo p { display: none; }
+    .nav-menu { flex-direction: row; flex-grow: 0; gap: 2px; }
+    .nav-item { padding: 10px; gap: 0; }
+    .nav-item span { display: none; }
+    .nav-item i { font-size: 15px; }
+    .add-btn {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        margin-top: 0;
+        margin-left: 4px;
+        padding: 0;
+        border-radius: 50%;
+        gap: 0;
+    }
+    .add-btn span { display: none; }
+    .add-btn i { font-size: 15px; }
+    .topbar { padding: 12px 20px; justify-content: space-between; }
+    .view-section { padding: 20px 16px 40px; }
+    .page-header h1 { font-size: 24px; }
+    .overview-cards { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .overview-cards h3 { font-size: 20px; }
+    .dashboard-grid { gap: 14px; }
+    .form-row { grid-template-columns: 1fr; gap: 10px; }
+    .card { padding: 16px; }
+    .table-card > div[style] { flex-wrap: wrap; }
+    .search-bar { width: 100%; }
+    #typeFilter { width: 100%; }
+}
+
+@media (max-width: 480px) {
+    .overview-cards { grid-template-columns: 1fr; }
+    .modal-content { max-width: 100%; }
+    #transactionForm { padding: 16px; }
+    .page-header p { font-size: 13px; }
+    .card-header { flex-direction: row; }
+    .user-profile .name { font-size: 11px; }
+    #logoutBtn span { display: none; }
+}
 
 a:focus-visible,
 button:focus-visible,
@@ -740,8 +785,7 @@ select:focus-visible {
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
 }
-
-</style>
+    </style>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
@@ -757,13 +801,13 @@ select:focus-visible {
             </div>
 
             <nav class="nav-menu">
-                <a href="#" class="nav-item active" data-target="dashboard-view"><i class="fa-solid fa-border-all"></i>
-                    Dashboard</a>
-                <a href="#" class="nav-item" data-target="settings-view"><i class="fa-solid fa-gear"></i> Settings</a>
+                <a href="#" class="nav-item active" data-target="dashboard-view" aria-label="Dashboard"><i class="fa-solid fa-border-all"></i>
+                    <span>Dashboard</span></a>
+                <a href="#" class="nav-item" data-target="settings-view" aria-label="Settings"><i class="fa-solid fa-gear"></i> <span>Settings</span></a>
             </nav>
 
-            <button class="add-btn" id="openAddModalBtn">
-                <i class="fa-solid fa-plus"></i> Add Transaction
+            <button class="add-btn" id="openAddModalBtn" aria-label="Add Transaction">
+                <i class="fa-solid fa-plus"></i> <span>Add Transaction</span>
             </button>
         </aside>
 
@@ -778,7 +822,7 @@ select:focus-visible {
                     </div>
 
                     <button id="logoutBtn" style="margin-left: 20px;">
-                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        <i class="fa-solid fa-right-from-bracket"></i> <span>Logout</span>
                     </button>
                 </div>
             </header>
@@ -841,7 +885,7 @@ select:focus-visible {
                                     <option value="expense">Expense Only</option>
                                 </select>
                             </div>
-                            <div style="overflow-x: auto;">
+                            <div class="table-scroll">
                                 <table>
                                     <thead>
                                         <tr>
